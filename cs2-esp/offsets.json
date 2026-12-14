@@ -1,0 +1,29 @@
+{
+  "_comment": [
+    "Nothing in this file is filled in. Every value below is build-dependent and",
+    "must come from a dump of the CS2 build you are running. Keys you leave out",
+    "stay UNSET and gate exactly the feature that needs them; the overlay still runs.",
+    "Write provenance in _provenance for each value you add: rva/file-offset/VA,",
+    "build number, dump date, and whether you confirmed it live.",
+    "",
+    "client.dll RVAs:   dwEntityList, dwLocalPlayerPawn, dwViewMatrix",
+    "pawn fields:       m_iHealth, m_iTeamNum, m_lifeState, m_vOldOrigin, m_vecViewOffset",
+    "scene node:        m_pGameSceneNode, m_modelState, m_boneArray, m_bDormant",
+    "controller fields: m_hPlayerPawn, m_iszPlayerName",
+    "bones: pairs of bone indices for the skeleton, e.g. [[6,5],[5,4],[4,0]]"
+  ],
+
+  "build": "<unset - put the CS2 build number here>",
+
+  "entityListChunkTable": "0x10",
+  "entityChunkStride": "0x78",
+  "boneEntryStride": "0x20",
+
+  "_provenance": {
+    "entityListChunkTable": "[unverified | Source 2 dumper convention | confirm in ReClass]",
+    "entityChunkStride": "[unverified | Source 2 dumper convention | confirm in ReClass]",
+    "boneEntryStride": "[unverified | pos f32x3 + quat f32x4 + scale f32 == 0x20 | confirm in ReClass]"
+  },
+
+  "bones": []
+}
