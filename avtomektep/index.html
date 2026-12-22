@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Автодром KZ</title>
+<meta name="claude:search" content="Автодром KZ — қазақ тіліндегі 3D автомектеп, қала және жарыс ойыны. Жол ережесі тестін тапсырып, 120 балдық автодром емтиханынан өтіп, ашық қала мен жарыс трассасында көлік жүргізуге болады. Kazakh 3D driving school and racing game for phones.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-belt" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2.5" fill="currentColor"/><path d="M7 21v-8a5 5 0 0 1 10 0v8M6 9l13 11M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-light" viewBox="0 0 24 24"><path d="M14 5c-5 0-5 14 0 14 9 0 9-14 0-14z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 7h7M2 12h7M2 17h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-horn" viewBox="0 0 24 24"><path d="M3 10v5h4l8 4V6l-8 4z" fill="currentColor"/><path d="M18 9q3 3.500 0 7M20.500 7q5 5.500 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.500" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<!-- басты мәзір -->
+<section id="menu" class="screen">
+  <header class="brand">
+    <p class="eyebrow">Автомектеп · қала · жарыс</p>
+    <h1>АВТОДРОМ <span>KZ</span></h1>
+    <p class="car-now" id="menuCar"></p>
+  </header>
+  <div class="share-slot"><claude-share></claude-share></div>
+  <nav class="menu-nav">
+    <div class="path">
+      <button type="button" class="step" id="mTest"><b>1</b><span><strong>ПДД тест</strong><em id="testInfo">20 сұрақ · 20 минут</em></span></button>
+      <button type="button" class="step" id="mExam"><b>2</b><span><strong>Автодром</strong><em id="examInfo">120 балдық емтихан</em></span></button>
+    </div>
+    <div class="tiles">
+      <button type="button" class="tile city" id="mCity"><strong>Қала</strong><em>Еркін жүру</em></button>
+      <button type="button" class="tile race" id="mRace"><strong>Гонка</strong><em>Трасса мен дрифт</em></button>
+      <button type="button" class="tile garage" id="mGarage"><strong>Гараж</strong><em>7 көлік</em></button>
+    </div>
+    <div class="menu-row">
+      <label class="switch"><input type="checkbox" id="unlock"><i></i><span>Бәрін бірден ашу (тестсіз)</span></label>
+      <button type="button" class="btn small" id="mSettings">Баптаулар</button>
+    </div>
+  </nav>
+</section>
+
+<!-- гараж -->
+<section id="garage" class="screen" hidden>
+  <header class="bar"><button type="button" class="icon-btn" id="gBack" aria-label="Артқа">‹</button><h2>Гараж</h2></header>
+  <div class="sheet">
+    <div class="car-list" id="carList"></div>
+    <div class="car-head"><div><h3 id="carName"></h3><p id="carTag"></p></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="opt"><span>Түсі</span><div class="swatches" id="paints"></div></div>
+    <div class="opt"><span>Диск</span><div class="seg" id="rims"></div><div class="swatches" id="rimColors"></div></div>
+    <div class="opt"><span>Тонировка</span><div class="seg" id="tints"></div></div>
+    <button type="button" class="btn primary wide" id="gDone">Осы көлікті таңдау</button>
+  </div>
+</section>
+
+<!-- пдд тест -->
+<section id="test" class="screen panel" hidden></section>
+
+<!-- баптаулар -->
+<section id="settings" class="screen panel" hidden>
+  <div class="settings">
+    <header class="bar"><button type="button" class="icon-btn" id="sBack" aria-label="Артқа">‹</button><h2>Баптаулар</h2></header>
+    <div class="opt"><span>Басқару түрі</span><div class="seg" data-set="steer"><button type="button" data-v="wheel">Руль</button><button type="button" data-v="arrows">&lt; &gt; стрелка</button></div></div>
+    <div class="opt"><span>Беріліс қорабы</span><div class="seg" data-set="gearbox"><button type="button" data-v="auto">Автомат</button><button type="button" data-v="manual">Механика</button></div></div>
+    <div class="opt"><span>Графика сапасы</span><div class="seg" data-set="quality"><button type="button" data-v="low">Жеңіл</button><button type="button" data-v="mid">Орта</button><button type="button" data-v="high">Жоғары</button></div></div>
+    <div class="opt"><span>Уақыт</span><div class="seg" data-set="night"><button type="button" data-v="0">Күндіз</button><button type="button" data-v="1">Түн</button></div></div>
+    <div class="opt"><span>Ауа райы</span><div class="seg" data-set="rain"><button type="button" data-v="0">Ашық</button><button type="button" data-v="1">Жаңбыр</button></div></div>
+    <div class="opt"><label for="sens">Руль сезімталдығы</label><input type="range" id="sens" min="0.5" max="1.5" step="0.1"></div>
+    <div class="opt"><label for="vol">Дыбыс деңгейі</label><input type="range" id="vol" min="0" max="1" step="0.05"></div>
+    <p class="hint">Механикада: сцепление педалін басып, берілісті таңдаңыз, газды басып тұрып сцеплениені жіберіңіз.</p>
+  </div>
+</section>
+
+<!-- ойын HUD -->
+<div id="hud" hidden>
+  <div class="top-left">
+    <button type="button" class="icon-btn" id="bPause" aria-label="Пауза">❚❚</button>
+    <button type="button" class="icon-btn" id="bCam" aria-label="Камера"><svg><use href="#i-cam"/></svg></button>
+    <button type="button" class="chip" id="bNight">Түн</button>
+    <button type="button" class="chip" id="bRain">Жаңбыр</button>
+  </div>
+  <div class="top-right">
+    <canvas id="mini"></canvas>
+    <div id="scoreBox"><small>БАЛЛ</small><b id="score">120</b></div>
+    <div id="raceBox"></div>
+  </div>
+  <div id="instruct"><b id="stepNum"></b><span id="stepTxt"></span></div>
+  <div id="penalty" role="alert"><b id="penPts"></b><span id="penTxt"></span></div>
+  <div id="toast" role="status"></div>
+  <div id="big"></div>
+
+  <div id="bottom">
+    <canvas id="gauge"></canvas>
+    <div class="tools">
+      <button type="button" class="tool arrow" id="bLeft" aria-label="Сол поворотник">◀</button>
+      <button type="button" class="tool" id="bHaz" aria-label="Аварийка">▲</button>
+      <button type="button" class="tool arrow" id="bRight" aria-label="Оң поворотник">▶</button>
+      <button type="button" class="tool text" id="bStart">START<br>STOP</button>
+      <button type="button" class="tool" id="bBelt" aria-label="Қауіпсіздік белдігі"><svg><use href="#i-belt"/></svg></button>
+      <button type="button" class="tool text" id="bHand" aria-label="Қол тежегіші">(P)<br>ручник</button>
+      <button type="button" class="tool" id="bLight" aria-label="Фара"><svg><use href="#i-light"/></svg></button>
+      <button type="button" class="tool" id="bHorn" aria-label="Сигнал"><svg><use href="#i-horn"/></svg></button>
+    </div>
+    <div class="steer">
+      <div id="wheel" aria-label="Руль">
+        <svg viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#1b212a" stroke-width="20"/>
+          <circle cx="80" cy="80" r="77" fill="none" stroke="#ffffff40" stroke-width="1.500"/>
+          <circle cx="80" cy="80" r="59" fill="none" stroke="#ffffff30" stroke-width="1.500"/>
+          <path d="M22 76Q80 62 138 76L134 90Q104 90 96 104L90 140H70L64 104Q56 90 26 90Z" fill="#28303b" stroke="#ffffff30"/>
+          <circle cx="80" cy="84" r="17" fill="#0e131a" stroke="#12c3e0" stroke-width="2"/>
+          <rect x="76" y="3" width="8" height="19" rx="2" fill="#fec50c"/>
+        </svg>
+      </div>
+      <div id="arrows"><button type="button" id="arL" aria-label="Солға">‹</button><button type="button" id="arR" aria-label="Оңға">›</button></div>
+    </div>
+    <div class="drive">
+      <div id="gearAuto" class="gears">
+        <button type="button" data-g="P">P</button><button type="button" data-g="R">R</button><button type="button" data-g="N">N</button><button type="button" data-g="D">D</button>
+      </div>
+      <div id="gearMan" class="gears">
+        <button type="button" data-g="1">1</button><button type="button" data-g="3">3</button><button type="button" data-g="5">5</button><button type="button" data-g="N">N</button>
+        <button type="button" data-g="2">2</button><button type="button" data-g="4">4</button><button type="button" data-g="R">R</button>
+      </div>
+      <div class="pedals">
+        <button type="button" class="pedal clutch" id="pClutch"><span>СЦЕП</span></button>
+        <button type="button" class="pedal brake" id="pBrake"><span>ТЕЖЕУ</span></button>
+        <button type="button" class="pedal gas" id="pGas"><span>ГАЗ</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div id="loading"><div class="spinner"></div><p id="loadText">Жүктелуде…</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/vehicle.js"></script>
+<script src="js/world.js"></script>
+<script src="js/map-autodrome.js"></script>
+<script src="js/map-city.js"></script>
+<script src="js/map-race.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/pdd.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
